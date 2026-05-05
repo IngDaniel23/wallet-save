@@ -11,7 +11,13 @@ app.use(express.json()); //to return files as json
 app.use(cors()); //for cross origin  files
 
 //ROUTES
+app.get("/", (req, res) => {
+  res.json({ message: "Wallet Save API Server", version: "1.0.0", status: "running" });
+});
+
 app.use("/auth", require("./routes/userAuth"));
+app.use("/categories", require("./routes/categories"));
+app.use("/transactions", require("./routes/transactions"));
 
 //SERVER PORT
 app.listen(PORT, () => {

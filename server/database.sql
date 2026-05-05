@@ -1,5 +1,5 @@
 -- create the database
-CREATE DATABASE paradise;
+CREATE DATABASE walletsave;
 
 -- create a table for users
 CREATE TABLE users
@@ -8,27 +8,43 @@ CREATE TABLE users
     firstname VARCHAR(50) NOT NULL,
     lastname VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    phone INT NOT NULL,
+    phone BIGINT NOT NULL,
     password VARCHAR(200) NOT NULL
 );
 
--- insert a fake user
-INSERT INTO users
-    (name, email, password)
-VALUES
-    ('sheldon', 'welinga', 'sheldon@gmail.com', '0712345678', 'sheldon123');
+-- create a table for categories
+CREATE TABLE categories
+(
+    category_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id),
+    name VARCHAR(50) NOT NULL,
+    type VARCHAR(10) NOT NULL CHECK (type IN ('income', 'expense')),
+    icon VARCHAR(50),
+    color VARCHAR(7),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, name, type)
+);
 
--- view all users in the users table
-SELECT *
-FROM users;
+-- create a table for transactions
+CREATE TABLE transactions
+(
+    transaction_id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id),
+    category_id INTEGER REFERENCES categories(category_id),
+    amount DECIMAL(12,2) NOT NULL,
+    type VARCHAR(10) NOT NULL CHECK (type IN ('income', 'expense')),
+    description TEXT,
+    date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
--- view a single user from the users table
-SELECT *
-FROM users
-WHERE email ='sheldon@gmail.com';
-
--- clear the entire table
-TRUNCATE TABLE users;
-
--- delete the entire table
-DROP TABLE users
+-- create default categories
+INSERT INTO categories (name, type, icon, color) VALUES
+('Salario', 'income', 'money', '#4CAF50'),
+('Inversiones', 'income', 'line-chart', '#2196F3'),
+('Comida', 'expense', 'cutlery', '#FF5722'),
+('Transporte', 'expense', 'car', '#795548'),
+('Servicios', 'expense', 'home', '#607D8B'),
+('Entretenimiento', 'expense', 'film', '#9C27B0'),
+('Salud', 'expense', 'medkit', '#F44336'),
+('Educación', 'expense', 'graduation-cap', '#FF9800');
